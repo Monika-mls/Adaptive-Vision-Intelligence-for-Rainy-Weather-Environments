@@ -1,0 +1,1 @@
+"""Object detection modules for Adaptive Vision Intelligence."""
