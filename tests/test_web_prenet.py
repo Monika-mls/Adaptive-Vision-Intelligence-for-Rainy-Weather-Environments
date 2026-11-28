@@ -34,13 +34,24 @@ def client(tmp_path, monkeypatch):
 
 def test_health(client):
     response = client.get('/api/health')
-    assert response.status_code == 200
-    assert response.json['mode'] == 'direct_prenet'
 
+    assert response.status_code == 200
+
+    data = response.json
+
+    assert data['status'] == 'ok'
+    assert data['mode'] == 'adaptive_restoration'
+    assert data['automatic_routing_enabled'] is True
+    assert data['quality_metrics_enabled'] is True
+    assert 'prenet' in data['models']
+    assert 'restormer' in data['models']
+    assert 'auto' in data['models']
 
 def test_restoration_and_output(client):
     response = client.post('/api/restore', data={
-        'image': (png_bytes(), 'rain.png'), 'max_side': '256',
+    'image': (png_bytes(), 'rain.png'),
+    'max_side': '256',
+    'model': 'prenet',
     })
     assert response.status_code == 200
     data = response.json

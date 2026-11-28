@@ -2,35 +2,45 @@
 """
 Adaptive Vision Intelligence for Rainy Weather Environments
 
-Modes:
-    auto      -> MobileNetV3-Small -> PReNet / Restormer
-    prenet    -> Manual Light-rain restoration
-    restormer -> Manual Heavy-rain restoration
+Flask backend:
+- Automatic Light / Heavy rain classification
+- Light rain -> PReNet6
+- Heavy rain -> Fine-tuned Restormer
+- Manual model selection
+- PSNR and SSIM when a clean reference is supplied
+- Original/restored image downloads and timings
 
-Uncertain automatic predictions are blocked.
-
-Run:
+Run from the project root:
     python -m backend.app
 """
 
 import json
+import math
 import time
 import uuid
 from pathlib import Path
 
+import numpy as np
 from flask import Flask, jsonify, request, send_from_directory
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 
-ROOT = Path(__file__).resolve().parents[1]
-UPLOAD_ROOT = ROOT / "outputs" / "web_restoration"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-SEVERITY_CHECKPOINT = ROOT / "checkpoints/severity/best.pt"
+UPLOAD_ROOT = PROJECT_ROOT / "outputs" / "web_restoration"
+
+SEVERITY_CHECKPOINT = (
+    PROJECT_ROOT / "checkpoints" / "severity" / "best.pt"
+)
 
 RESTORMER_CHECKPOINT = (
-    ROOT / "outputs/restormer/finetune/"
-    "20261030_210003_966091/best.pt"
+    PROJECT_ROOT
+    / "outputs"
+    / "restormer"
+    / "finetune"
+    / "20261030_210003_966091"
+    / "best.pt"
 )
 
 ALLOWED_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
@@ -44,6 +54,10 @@ MAX_HEAVY_PIXELS = 1_200_000
 TILE_SIZE = 128
 OVERLAP = 32
 
+
+# ----------------------------------------------------------
+# Restoration models
+# ----------------------------------------------------------
 
 def run_prenet(input_path, output_path, max_side):
     from vision.deraining.prenet_adapter import restore_image
@@ -69,11 +83,11 @@ def run_restormer(input_path, output_path):
     )
 
 
+# ----------------------------------------------------------
+# Severity classification
+# ----------------------------------------------------------
+
 def classify_rain(image_path):
-    """
-    Use the existing trained MobileNetV3-Small classifier
-    and its original confidence/margin thresholds.
-    """
     from vision.severity.predict import (
         DEFAULT_CONFIDENCE_THRESHOLD,
         DEFAULT_MARGIN_THRESHOLD,
@@ -88,7 +102,7 @@ def classify_rain(image_path):
         device="auto",
     )
 
-    result = predict_image(
+    prediction_result = predict_image(
         image_path=image_path,
         model=classifier,
         device=device,
@@ -97,24 +111,34 @@ def classify_rain(image_path):
         margin_threshold=DEFAULT_MARGIN_THRESHOLD,
     )
 
-    elapsed = time.perf_counter() - start
+    seconds = round(
+        time.perf_counter() - start,
+        4,
+    )
 
-    return result["prediction"], round(elapsed, 4)
+    return prediction_result["prediction"], seconds
 
 
 def choose_automatic_model(prediction):
     """
-    Fail closed if confidence gates or predictions disagree.
+    Preserve the classifier's uncertainty gate.
+
+    The original classifier was configured to suggest
+    VDMamba for Heavy rain. Our current project routes
+    accepted Heavy predictions to fine-tuned Restormer.
     """
-    severity = prediction["predicted_class"]
 
     expected = {
         "Light": ("PReNet", "prenet"),
         "Heavy": ("VDMamba", "restormer"),
     }
 
+    severity = prediction["predicted_class"]
+
     if severity not in expected:
-        raise ValueError("Unsupported severity prediction")
+        raise ValueError(
+            "Unsupported rain-severity prediction."
+        )
 
     expected_suggestion, selected_model = expected[severity]
 
@@ -123,23 +147,204 @@ def choose_automatic_model(prediction):
         != expected_suggestion
     ):
         raise ValueError(
-            "Classifier prediction and suggested model disagree"
+            "Classifier prediction and suggested "
+            "model are inconsistent."
         )
 
-    if (
-        type(prediction["uncertain"]) is not bool
-        or type(prediction["automatic_routing_allowed"]) is not bool
-    ):
-        raise ValueError("Invalid routing gate values")
+    uncertain = prediction["uncertain"]
+    allowed = prediction["automatic_routing_allowed"]
 
-    if (
-        prediction["uncertain"]
-        or not prediction["automatic_routing_allowed"]
-    ):
+    if type(uncertain) is not bool or type(allowed) is not bool:
+        raise ValueError(
+            "Invalid classifier uncertainty flags."
+        )
+
+    if uncertain or not allowed:
         return None
 
     return selected_model
 
+
+# ----------------------------------------------------------
+# Image validation
+# ----------------------------------------------------------
+
+def read_uploaded_image(uploaded):
+    if uploaded is None or not uploaded.filename:
+        raise ValueError("Please select an image.")
+
+    suffix = Path(uploaded.filename).suffix.lower()
+
+    if suffix not in ALLOWED_SUFFIXES:
+        raise ValueError(
+            "Please upload PNG, JPG, JPEG or WEBP."
+        )
+
+    try:
+        with Image.open(uploaded.stream) as opened:
+            opened.verify()
+
+        uploaded.stream.seek(0)
+
+        with Image.open(uploaded.stream) as opened:
+            if (
+                opened.width * opened.height
+                > MAX_SOURCE_PIXELS
+            ):
+                raise ValueError(
+                    "Image exceeds the 20-megapixel limit."
+                )
+
+            image = ImageOps.exif_transpose(
+                opened
+            ).convert("RGB")
+
+    except ValueError:
+        raise
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError,
+    ) as error:
+        raise ValueError(
+            "The uploaded file is not a readable image."
+        ) from error
+
+    return image
+
+
+# ----------------------------------------------------------
+# PSNR and SSIM
+# ----------------------------------------------------------
+
+def unavailable_quality(message, reference_used=False):
+    return {
+        "available": False,
+        "reference_used": reference_used,
+        "message": message,
+    }
+
+
+def calculate_quality(input_path, output_path, clean_path):
+    """
+    Compute image-specific PSNR and SSIM using a
+    matching clean reference.
+
+    For PReNet, rainy and clean images are resized to
+    the restored image's dimensions for comparison.
+
+    No-reference images do NOT receive made-up scores.
+    """
+
+    from skimage.metrics import structural_similarity
+
+    with Image.open(input_path) as image:
+        rainy = image.convert("RGB")
+
+    with Image.open(output_path) as image:
+        restored = image.convert("RGB")
+
+    with Image.open(clean_path) as image:
+        clean = image.convert("RGB")
+
+    if rainy.size != clean.size:
+        raise ValueError(
+            "Rainy and clean reference dimensions differ."
+        )
+
+    target_size = restored.size
+
+    rainy = rainy.resize(
+        target_size,
+        Image.Resampling.LANCZOS,
+    )
+
+    clean = clean.resize(
+        target_size,
+        Image.Resampling.LANCZOS,
+    )
+
+    def to_array(image):
+        return (
+            np.asarray(image, dtype=np.float32)
+            .copy() / 255.0
+        )
+
+    rainy_array = to_array(rainy)
+    restored_array = to_array(restored)
+    clean_array = to_array(clean)
+
+    def psnr(prediction):
+        mse = float(
+            np.mean(
+                np.square(prediction - clean_array)
+            )
+        )
+
+        if mse == 0:
+            return None  # Perfect match, infinite PSNR.
+
+        return -10 * math.log10(mse)
+
+    def ssim(prediction):
+        return float(
+            structural_similarity(
+                clean_array,
+                prediction,
+                data_range=1.0,
+                channel_axis=2,
+            )
+        )
+
+    rainy_psnr = psnr(rainy_array)
+    restored_psnr = psnr(restored_array)
+
+    rainy_ssim = ssim(rainy_array)
+    restored_ssim = ssim(restored_array)
+
+    if rainy_psnr is None and restored_psnr is None:
+        psnr_gain = 0.0
+    elif rainy_psnr is None or restored_psnr is None:
+        psnr_gain = None
+    else:
+        psnr_gain = restored_psnr - rainy_psnr
+
+    ssim_gain = restored_ssim - rainy_ssim
+
+    return {
+        "available": True,
+        "reference_used": True,
+        "evaluation_resolution": list(target_size),
+        "rainy_psnr": (
+            round(rainy_psnr, 4)
+            if rainy_psnr is not None
+            else None
+        ),
+        "restored_psnr": (
+            round(restored_psnr, 4)
+            if restored_psnr is not None
+            else None
+        ),
+        "psnr_gain": (
+            round(psnr_gain, 4)
+            if psnr_gain is not None
+            else None
+        ),
+        "rainy_ssim": round(rainy_ssim, 4),
+        "restored_ssim": round(restored_ssim, 4),
+        "ssim_gain": round(ssim_gain, 4),
+        "interpretation": (
+            "Higher PSNR indicates lower pixel error "
+            "relative to the clean reference. "
+            "SSIM closer to 1 indicates greater "
+            "structural similarity."
+        ),
+    }
+
+
+# ----------------------------------------------------------
+# Flask application
+# ----------------------------------------------------------
 
 def create_app(test_config=None):
     app = Flask(__name__)
@@ -156,7 +361,10 @@ def create_app(test_config=None):
     @app.errorhandler(RequestEntityTooLarge)
     def upload_too_large(error):
         return jsonify(
-            error="Maximum upload size is 12 MB."
+            error=(
+                "Combined upload size exceeds the "
+                "12 MB request limit."
+            )
         ), 413
 
     @app.get("/api/health")
@@ -165,8 +373,9 @@ def create_app(test_config=None):
             status="ok",
             mode="adaptive_restoration",
             automatic_routing_enabled=True,
+            quality_metrics_enabled=True,
             models={
-                "auto": "Automatic severity-aware routing",
+                "auto": "Automatic severity-based routing",
                 "prenet": "PReNet6 (Light rain)",
                 "restormer": "Fine-tuned Restormer (Heavy rain)",
             },
@@ -181,17 +390,11 @@ def create_app(test_config=None):
     @app.post("/api/restore")
     def restore():
         uploaded = request.files.get("image")
+        clean_uploaded = request.files.get("clean_image")
 
         if uploaded is None or not uploaded.filename:
             return jsonify(
                 error="Choose a rainy image to upload."
-            ), 400
-
-        suffix = Path(uploaded.filename).suffix.lower()
-
-        if suffix not in ALLOWED_SUFFIXES:
-            return jsonify(
-                error="Upload a PNG, JPG, JPEG or WEBP image."
             ), 400
 
         selected_mode = request.form.get(
@@ -217,44 +420,58 @@ def create_app(test_config=None):
                 error="Choose 128, 256, 384 or 512 pixels."
             ), 400
 
+        # Validate rainy and optional clean images.
         try:
-            with Image.open(uploaded.stream) as opened:
-                opened.verify()
+            rgb = read_uploaded_image(uploaded)
 
-            uploaded.stream.seek(0)
+            clean_rgb = None
 
-            with Image.open(uploaded.stream) as opened:
-                if (
-                    opened.width * opened.height
-                    > MAX_SOURCE_PIXELS
-                ):
+            if (
+                clean_uploaded is not None
+                and clean_uploaded.filename
+            ):
+                clean_rgb = read_uploaded_image(
+                    clean_uploaded
+                )
+
+                if clean_rgb.size != rgb.size:
                     return jsonify(
-                        error="Image exceeds 20 megapixels."
+                        error=(
+                            "The clean reference must match "
+                            "the rainy image dimensions."
+                        )
                     ), 400
 
-                rgb = ImageOps.exif_transpose(
-                    opened
-                ).convert("RGB")
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
 
-        except (
-            UnidentifiedImageError,
-            OSError,
-            ValueError,
-            Image.DecompressionBombError,
-        ):
-            return jsonify(
-                error="Uploaded file is not a valid image."
-            ), 400
+        width, height = rgb.size
 
         request_id = uuid.uuid4().hex
-        job_dir = Path(app.config["UPLOAD_ROOT"]) / request_id
-        job_dir.mkdir(parents=True, exist_ok=False)
+
+        job_dir = (
+            Path(app.config["UPLOAD_ROOT"])
+            / request_id
+        )
+
+        job_dir.mkdir(
+            parents=True,
+            exist_ok=False,
+        )
 
         input_path = job_dir / "input.png"
         output_path = job_dir / "restored.png"
 
         rgb.save(input_path, format="PNG")
-        width, height = rgb.size
+
+        clean_path = None
+
+        if clean_rgb is not None:
+            clean_path = job_dir / "clean_reference.png"
+            clean_rgb.save(
+                clean_path,
+                format="PNG",
+            )
 
         start = time.perf_counter()
 
@@ -262,10 +479,17 @@ def create_app(test_config=None):
         classification_seconds = None
         executed_model = selected_mode
 
+        # --------------------------------------------------
+        # Automatic classification
+        # --------------------------------------------------
+
         if selected_mode == "auto":
             if not SEVERITY_CHECKPOINT.is_file():
                 return jsonify(
-                    error="Severity classifier checkpoint not found."
+                    error=(
+                        "Severity classifier checkpoint "
+                        "was not found."
+                    )
                 ), 503
 
             try:
@@ -279,15 +503,16 @@ def create_app(test_config=None):
 
             except Exception:
                 app.logger.exception(
-                    "Severity prediction failed for %s",
+                    "Classification failed for %s",
                     request_id,
                 )
+
                 return jsonify(
-                    error="Severity classification failed."
+                    error="Rain severity classification failed."
                 ), 500
 
             if executed_model is None:
-                blocked = {
+                response = {
                     "request_id": request_id,
                     "mode": "automatic",
                     "status": "blocked_uncertain",
@@ -298,44 +523,59 @@ def create_app(test_config=None):
                     ),
                     "selected_model": None,
                     "restoration_executed": False,
-                    "restored_url": None,
                     "input_url": (
                         f"/api/results/{request_id}/input.png"
                     ),
+                    "restored_url": None,
+                    "quality_evaluated": False,
+                    "quality": unavailable_quality(
+                        "Restoration was not executed because "
+                        "the severity prediction was uncertain.",
+                        reference_used=(
+                            clean_path is not None
+                        ),
+                    ),
                     "total_processing_seconds": round(
-                        time.perf_counter() - start, 4
+                        time.perf_counter() - start,
+                        4,
                     ),
                     "message": (
-                        "Rain severity prediction is uncertain. "
-                        "Choose Light or Heavy manually."
+                        "Rain severity is uncertain. "
+                        "Select Light or Heavy manually."
                     ),
                 }
 
                 (job_dir / "result.json").write_text(
-                    json.dumps(blocked, indent=2),
+                    json.dumps(response, indent=2),
                     encoding="utf-8",
                 )
 
-                return jsonify(blocked)
+                return jsonify(response)
 
-        if (
-            executed_model == "restormer"
-            and width * height > MAX_HEAVY_PIXELS
-        ):
-            return jsonify(
-                error=(
-                    "Heavy-rain restoration currently supports "
-                    "images up to 1.2 megapixels."
-                )
-            ), 400
+        # --------------------------------------------------
+        # Validate selected restoration model
+        # --------------------------------------------------
 
-        if (
-            executed_model == "restormer"
-            and not RESTORMER_CHECKPOINT.is_file()
-        ):
-            return jsonify(
-                error="Fine-tuned Restormer checkpoint not found."
-            ), 503
+        if executed_model == "restormer":
+            if width * height > MAX_HEAVY_PIXELS:
+                return jsonify(
+                    error=(
+                        "Heavy-rain restoration currently "
+                        "supports images up to 1.2 megapixels."
+                    )
+                ), 400
+
+            if not RESTORMER_CHECKPOINT.is_file():
+                return jsonify(
+                    error=(
+                        "Fine-tuned Restormer checkpoint "
+                        "was not found."
+                    )
+                ), 503
+
+        # --------------------------------------------------
+        # Restore image
+        # --------------------------------------------------
 
         try:
             if executed_model == "prenet":
@@ -352,7 +592,7 @@ def create_app(test_config=None):
 
             if not output_path.is_file():
                 raise RuntimeError(
-                    "Restoration did not create an output image."
+                    "Restoration did not create an image."
                 )
 
         except Exception:
@@ -360,6 +600,7 @@ def create_app(test_config=None):
                 "Restoration failed for job %s",
                 request_id,
             )
+
             return jsonify(
                 error=(
                     "Restoration failed. "
@@ -367,21 +608,60 @@ def create_app(test_config=None):
                 )
             ), 500
 
+        # --------------------------------------------------
+        # Calculate optional quality metrics
+        # --------------------------------------------------
+
+        quality = unavailable_quality(
+            "PSNR and SSIM require a matching "
+            "clean reference image."
+        )
+
+        if clean_path is not None:
+            try:
+                quality = calculate_quality(
+                    input_path=input_path,
+                    output_path=output_path,
+                    clean_path=clean_path,
+                )
+            except Exception:
+                app.logger.exception(
+                    "Quality evaluation failed for %s",
+                    request_id,
+                )
+
+                quality = unavailable_quality(
+                    "Quality calculation failed. "
+                    "Check the Flask terminal.",
+                    reference_used=True,
+                )
+
         total_seconds = round(
             time.perf_counter() - start,
             4,
         )
+
+        # --------------------------------------------------
+        # Model-specific response details
+        # --------------------------------------------------
 
         if executed_model == "prenet":
             model_name = "PReNet6 (Rain100L pretrained)"
             processed_size = result["processed_size"]
             stages = result["recurrent_stages"]
             tiles = None
+            warning = None
+
         else:
             model_name = "Fine-tuned Restormer"
             processed_size = result["original_size"]
             stages = None
             tiles = result["tiles_processed"]
+            warning = (
+                "Restormer was fine-tuned on RealRain-1k "
+                "Heavy-rain images. Effectiveness may "
+                "vary on external photographs."
+            )
 
         response = {
             "request_id": request_id,
@@ -420,13 +700,9 @@ def create_app(test_config=None):
             "restored_url": (
                 f"/api/results/{request_id}/restored.png"
             ),
-            "quality_evaluated": False,
-            "warning": (
-                "Restoration effectiveness can vary across "
-                "images, especially external photographs."
-                if executed_model == "restormer"
-                else None
-            ),
+            "quality_evaluated": quality["available"],
+            "quality": quality,
+            "warning": warning,
         }
 
         (job_dir / "result.json").write_text(
@@ -435,6 +711,10 @@ def create_app(test_config=None):
         )
 
         return jsonify(response)
+
+    # ------------------------------------------------------
+    # Serve saved images
+    # ------------------------------------------------------
 
     @app.get("/api/results/<request_id>/<name>")
     def results(request_id, name):
@@ -449,13 +729,17 @@ def create_app(test_config=None):
                 error="Invalid result identifier."
             ), 404
 
-        if name not in {"input.png", "restored.png"}:
+        if name not in {
+            "input.png",
+            "restored.png",
+        }:
             return jsonify(
                 error="File unavailable."
             ), 404
 
         job_dir = (
-            Path(app.config["UPLOAD_ROOT"]) / request_id
+            Path(app.config["UPLOAD_ROOT"])
+            / request_id
         )
 
         if not (job_dir / name).is_file():
@@ -481,6 +765,7 @@ if __name__ == "__main__":
         "Adaptive Vision API: "
         "http://127.0.0.1:5000/api/health"
     )
+
     app.run(
         host="127.0.0.1",
         port=5000,
