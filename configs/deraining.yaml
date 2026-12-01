@@ -42,4 +42,4 @@ models:
 future_extensions:
   medium_rain:
     enabled: false
-    candidate_model: FMRNet
+    candidate_model: swal

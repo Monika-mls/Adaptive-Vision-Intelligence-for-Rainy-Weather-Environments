@@ -38,5 +38,5 @@ restoration_inference:
 
 model_specific_requirements:
   prenet: pending_verification
-  fmrnet: pending_verification
+  swal: pending_verification
   vdmamba: pending_verification
