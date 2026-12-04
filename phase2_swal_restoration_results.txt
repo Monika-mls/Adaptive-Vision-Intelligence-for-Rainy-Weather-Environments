@@ -1,0 +1,584 @@
+﻿
+===================================
+20261201_194714_629285
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": null,
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.968230699999367,
+  "inference_seconds": 1.2303312999993068,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": null,
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 2.7077433268229165,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_194743_307575
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": null,
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    768,
+    432
+  ],
+  "padded_size": [
+    768,
+    448
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.344064,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 2.56639769999947,
+  "inference_seconds": 1.2094908999997642,
+  "restored_size": [
+    768,
+    432
+  ],
+  "peak_gpu_allocated_mib": 170.53125,
+  "peak_gpu_reserved_mib": 194.0,
+  "reference_metrics": null,
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 2.2227697804140947,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_194816_761021
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": null,
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    1024,
+    576
+  ],
+  "padded_size": [
+    1024,
+    576
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.589824,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.7929284000001644,
+  "inference_seconds": 1.218597299999601,
+  "restored_size": [
+    1024,
+    576
+  ],
+  "peak_gpu_allocated_mib": 253.18212890625,
+  "peak_gpu_reserved_mib": 300.0,
+  "reference_metrics": null,
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 2.0532650417751737,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_194845_929919
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": null,
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    1536,
+    864
+  ],
+  "padded_size": [
+    1536,
+    864
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 1.327104,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.7204657000002044,
+  "inference_seconds": 1.175796800000171,
+  "restored_size": [
+    1536,
+    864
+  ],
+  "peak_gpu_allocated_mib": 529.0107421875,
+  "peak_gpu_reserved_mib": 602.0,
+  "reference_metrics": null,
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 1.7830340852462705,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_194919_819137
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": null,
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    1920,
+    1080
+  ],
+  "padded_size": [
+    1920,
+    1088
+  ],
+  "full_resolution_processed": true,
+  "megapixels": 2.08896,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 2.4729996000005485,
+  "inference_seconds": 1.9936822999998185,
+  "restored_size": [
+    1920,
+    1080
+  ],
+  "peak_gpu_allocated_mib": 827.6884765625,
+  "peak_gpu_reserved_mib": 950.0,
+  "reference_metrics": null,
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 1.6370156571502057,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195035_863586
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.9793587999993179,
+  "inference_seconds": 1.2163172000000486,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 23.726453025891164,
+      "psnr_infinite": false,
+      "ssim": 0.6878325968387332
+    },
+    "psnr_improvement_db": 0.9737528633197776,
+    "ssim_improvement": 0.013258916672460375
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 2.7077433268229165,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195126_271817
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\agan_best.pth",
+  "checkpoint_sha256": "769ad58990235fda20691a67a514afa954584b897ce2e651ec45b44a6935740b",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.7706287000000884,
+  "inference_seconds": 1.1662599000010232,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 21.73800808799848,
+      "psnr_infinite": false,
+      "ssim": 0.6336482324318964
+    },
+    "psnr_improvement_db": -1.0146920745729062,
+    "ssim_improvement": -0.04092544773437645
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 6.672112358940972,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195149_650116
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\ddn_best.pth",
+  "checkpoint_sha256": "5c8e0801a34cb050a0b83c0773847a3713ffce4215da008c2401f31ac74d10c4",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.819647399999667,
+  "inference_seconds": 1.0600391999996646,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 24.81312048390116,
+      "psnr_infinite": false,
+      "ssim": 0.7095640389034719
+    },
+    "psnr_improvement_db": 2.0604203213297723,
+    "ssim_improvement": 0.03499035873719902
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 5.115971317997685,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195212_095335
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\did_best.pth",
+  "checkpoint_sha256": "99cdeca48fc4ec3a174d6901ad9705c078d6fae951857dbfb8e1ab4d3eff3c47",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 2.001848500000051,
+  "inference_seconds": 1.1286944999992556,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 23.726453025891164,
+      "psnr_infinite": false,
+      "ssim": 0.6878325968387332
+    },
+    "psnr_improvement_db": 0.9737528633197776,
+    "ssim_improvement": 0.013258916672460375
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 2.7077433268229165,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195235_462108
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\rain100h_best.pth",
+  "checkpoint_sha256": "93bc2d7d8d75c352b168f901a0d0ecf334c5b88c905b40ce28fe6e3f2d626d1c",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 1.7209041000005527,
+  "inference_seconds": 1.1251183999993373,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 25.247511043187195,
+      "psnr_infinite": false,
+      "ssim": 0.824505003182526
+    },
+    "psnr_improvement_db": 2.494810880615809,
+    "ssim_improvement": 0.14993132301625312
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 14.887200249565971,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
+
+===================================
+20261201_195258_278049
+===================================
+{
+  "status": "completed",
+  "architecture": "SWAL",
+  "checkpoint": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\checkpoints\\swal\\rain100l_best.pth",
+  "checkpoint_sha256": "0ffe80ea947453456b0c649eb12a4134af73e56e8683d9b5528bc3329c1b8a3c",
+  "image": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\severity_phase2\\generation_runs\\20261129_130238_935154\\images\\validation\\Medium\\medium_804.png",
+  "reference": "C:\\Users\\monik\\Downloads\\Adaptive Vision Intelligence\\datasets\\RealRain-1k-H\\validation\\target\\804.png",
+  "device": "cuda",
+  "original_size": [
+    1920,
+    1080
+  ],
+  "processed_size": [
+    512,
+    288
+  ],
+  "padded_size": [
+    512,
+    288
+  ],
+  "full_resolution_processed": false,
+  "megapixels": 0.147456,
+  "pretrained_weights_loaded": true,
+  "training_performed": false,
+  "tiled_inference": false,
+  "initial_free_gpu_mib": 1582.056056022644,
+  "total_gpu_mib": 2047.5625,
+  "model_load_seconds": 2.08313520000047,
+  "inference_seconds": 1.1122233000005508,
+  "restored_size": [
+    512,
+    288
+  ],
+  "peak_gpu_allocated_mib": 93.1103515625,
+  "peak_gpu_reserved_mib": 104.0,
+  "reference_metrics": {
+    "original": {
+      "psnr_db": 22.752700162571386,
+      "psnr_infinite": false,
+      "ssim": 0.6745736801662728
+    },
+    "restored": {
+      "psnr_db": 24.618787485777972,
+      "psnr_infinite": false,
+      "ssim": 0.7539564827782792
+    },
+    "psnr_improvement_db": 1.8660873232065853,
+    "ssim_improvement": 0.07938280261200636
+  },
+  "input_output_difference": {
+    "mean_absolute_pixel_difference": 3.1098045066550926,
+    "note": "Measures image modification, not restoration quality."
+  },
+  "checkpoint_preserved": true
+}
