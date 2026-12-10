@@ -144,7 +144,7 @@ def calibrate_probabilities(
 
 def select_restoration_policy(
     probabilities,
-    policy="balanced",
+    policy="original",
     manual_model=None,
 ):
 
@@ -206,7 +206,7 @@ def select_restoration_policy(
 
         if strict_acceptance:
 
-            model = BALANCED_MAPPING[severity]
+            model = ORIGINAL_MAPPING[severity]
 
             status = "accepted"
 
