@@ -64,3 +64,18 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# ==========================================
+# Temporary Phase II inspection exports
+# ==========================================
+
+/phase2_*_sources.txt
+/phase2_*_source_index.txt
+/phase2_*_source_inspection.txt
+/phase2_*_results.txt
+
+# Local repository audit exports
+/git_tracked_files_audit.txt
+
+# Generated experiment archives
+/phase2_*.zip
