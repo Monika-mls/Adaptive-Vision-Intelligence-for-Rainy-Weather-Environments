@@ -754,6 +754,9 @@ def create_app(test_config=None):
             as_attachment=False,
         )
 
+    from backend.phase2_api import register_phase2
+    register_phase2(app)
+
     return app
 
 

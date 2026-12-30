@@ -26,16 +26,42 @@ def make_predictor(device):
 
 
 def make_restorer(kind, device):
-    if kind == 'swal':
-        from vision.deraining.swal_adapter import SWALRestorer
-        return SWALRestorer(device=device)
-    if kind in ('prenet', 'restormer'):
-        from vision.deraining.phase2_adapters import LegacyRestorer
-        return LegacyRestorer(kind=kind, device=device)
-    raise ValueError(f'Unknown restoration model: {kind}')
 
+    if kind == "swal":
+
+        from vision.deraining.swal_adapter import (
+            SWALRestorer,
+        )
+
+        return SWALRestorer(device=device)
+
+    if kind == "restormer":
+
+        from vision.deraining.restormer_production import (
+            ProductionRestormer,
+        )
+
+        return ProductionRestormer(device=device)
+
+    if kind == "prenet":
+
+        from vision.deraining.phase2_adapters import (
+            LegacyRestorer,
+        )
+
+        return LegacyRestorer(
+            kind="prenet",
+            device=device,
+        )
+
+    raise ValueError(
+        f"Unknown restoration model: {kind}"
+    )
 
 def make_detector(variant, device):
+    if variant == 'high_tiled':
+        from vision.detection.enhanced_detection import make_enhanced_detector
+        return make_enhanced_detector(device)
     if variant == 'ssdlite':
         from vision.detection.ssdlite_adapter import SSDLiteDetector
         return SSDLiteDetector(device=device)
@@ -73,7 +99,7 @@ def run_pipeline(image_path, *, reference_path=None, device='cuda',
         raise ValueError('Invalid policy')
     if (policy == 'manual' and manual_model not in MODELS) or (policy != 'manual' and manual_model is not None):
         raise ValueError('Select a valid manual model only in manual mode')
-    if detector_variant not in ('high','320','ssdlite'):
+    if detector_variant not in ('high','320','ssdlite', 'high_tiled'):
         raise ValueError('Invalid detector variant')
     if any(not math.isfinite(v) or not 0 < v <= 1 for v in (threshold,iou_threshold)):
         raise ValueError('Thresholds must be in (0,1]')

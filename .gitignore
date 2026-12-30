@@ -5,6 +5,7 @@ venv/
 env/
 __pycache__/
 *.py[cod]
+*.pyc
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -79,3 +80,40 @@ Thumbs.db
 
 # Generated experiment archives
 /phase2_*.zip
+
+# ==========================================
+# Additional local experiment artifacts
+# ==========================================
+
+# Compressed archives
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.rar
+
+# Cached model weights and features
+.cache/
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Test and coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+playwright-report/
+
+# Local databases
+*.sqlite
+*.sqlite3
+
+# Temporary editor files
+*.swp
+*.swo
+*~
